@@ -1,0 +1,16 @@
+# Run the pre-built image from Docker Hub (no local build).
+#
+#   docker compose -f docker-compose.hub.yml up -d
+#
+# Override tag:
+#   set DOCKER_IMAGE=muravsky/intune-endpoint-ux-exporter:0.1.0
+
+services:
+  intune-ux-exporter:
+    image: ${DOCKER_IMAGE:-muravsky/intune-endpoint-ux-exporter:latest}
+    pull_policy: always
+    ports:
+      - "9105:9105"
+    env_file:
+      - .env
+    restart: unless-stopped

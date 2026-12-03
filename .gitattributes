@@ -1,0 +1,4 @@
+* text=auto
+
+# Shell scripts must use LF so WSL/Git Bash shebangs work (avoid `bash\r`).
+*.sh text eol=lf

@@ -1,0 +1,39 @@
+services:
+  intune-ux-exporter:
+    image: ${DOCKER_IMAGE:-intune-endpoint-ux-exporter:local}
+    build:
+      context: .
+      args:
+        VERSION: ${EXPORTER_VERSION:-0.1.0}
+      tags:
+        - ${DOCKER_IMAGE:-intune-endpoint-ux-exporter:local}
+    ports:
+      - "9105:9105"
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  # Optional local VictoriaMetrics + Grafana for development
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.106.1
+    profiles: ["observability"]
+    ports:
+      - "8428:8428"
+    command:
+      - "-retentionPeriod=30d"
+      - "-promscrape.config=/etc/prometheus/prometheus.yml"
+    volumes:
+      - ./provisioning/victoriametrics-scrape.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    profiles: ["observability"]
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_PATHS_PROVISIONING: /etc/grafana/provisioning
+    volumes:
+      - ./provisioning/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./provisioning/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro

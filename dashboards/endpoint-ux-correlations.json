@@ -1,0 +1,187 @@
+{
+  "uid": "endpoint-ux-correlations",
+  "title": "Endpoint UX Correlations",
+  "tags": [
+    "intune",
+    "correlation"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {
+          "text": "Prometheus",
+          "value": "intune-prometheus"
+        },
+        "hide": 0
+      },
+      {
+        "name": "manufacturer",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": "label_values(intune_device_info, manufacturer)",
+        "multi": true,
+        "includeAll": true
+      },
+      {
+        "name": "model",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": "label_values(intune_device_info{manufacturer=~\"$manufacturer\"}, model)",
+        "multi": true,
+        "includeAll": true
+      },
+      {
+        "name": "os_version",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": "label_values(intune_device_info, os_version)",
+        "multi": true,
+        "includeAll": true
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "UX by hardware model",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "quantile by (model) (0.5, intune_ux_score{manufacturer=~\"$manufacturer\", model=~\"$model\"})",
+          "refId": "A",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "xychart",
+      "title": "CPU vs RAM correlation",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_cpu_spike_ratio{model=~\"$model\"}",
+          "refId": "A"
+        },
+        {
+          "expr": "intune_ux_ram_spike_ratio{model=~\"$model\"}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "UX vs RAM pressure (selected model)",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line"
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "quantile(0.5, intune_ux_score{model=~\"$model\"})",
+          "refId": "A",
+          "legendFormat": "quantile(0.5, intune_ux_score{model=~\"$model\"})"
+        },
+        {
+          "expr": "quantile(0.5, intune_ux_ram_spike_ratio{model=~\"$model\"})",
+          "refId": "B",
+          "legendFormat": "quantile(0.5, intune_ux_ram_spike_ratio{model=~\"$model\"})"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Metric degradation over range (manual thresholds in queries)",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "delta(intune_ux_score{model=~\"$model\"}[7d])",
+          "refId": "A",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        }
+      }
+    }
+  ]
+}

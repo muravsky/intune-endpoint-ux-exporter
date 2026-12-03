@@ -1,0 +1,389 @@
+{
+  "uid": "endpoint-ux-overview",
+  "title": "Endpoint UX Overview",
+  "tags": [
+    "intune",
+    "endpoint-analytics"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {
+          "text": "Prometheus",
+          "value": "intune-prometheus"
+        },
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Monitored devices",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "count(intune_device_info)",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Median UX score",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "quantile(0.5, intune_ux_score)",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Devices needing attention",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "count(intune_ux_health_status == 2)",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "% needing attention",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "100 * count(intune_ux_health_status == 2) / count(intune_device_info)",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Fleet UX trends (median / P10 / P25)",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line"
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "quantile(0.5, intune_ux_score)",
+          "refId": "A",
+          "legendFormat": "quantile(0.5, intune_ux_score)"
+        },
+        {
+          "expr": "quantile(0.1, intune_ux_score)",
+          "refId": "B",
+          "legendFormat": "quantile(0.1, intune_ux_score)"
+        },
+        {
+          "expr": "quantile(0.25, intune_ux_score)",
+          "refId": "C",
+          "legendFormat": "quantile(0.25, intune_ux_score)"
+        },
+        {
+          "expr": "quantile(0.5, intune_ux_startup_score)",
+          "refId": "D",
+          "legendFormat": "quantile(0.5, intune_ux_startup_score)"
+        },
+        {
+          "expr": "quantile(0.5, intune_ux_app_reliability_score)",
+          "refId": "E",
+          "legendFormat": "quantile(0.5, intune_ux_app_reliability_score)"
+        },
+        {
+          "expr": "quantile(0.5, intune_ux_resource_score)",
+          "refId": "F",
+          "legendFormat": "quantile(0.5, intune_ux_resource_score)"
+        },
+        {
+          "expr": "quantile(0.5, intune_ux_battery_health_score)",
+          "refId": "G",
+          "legendFormat": "quantile(0.5, intune_ux_battery_health_score)"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "UX score distribution buckets",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line"
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "count(intune_ux_score < 40)",
+          "refId": "A",
+          "legendFormat": "count(intune_ux_score < 40)"
+        },
+        {
+          "expr": "count(intune_ux_score >= 40 and intune_ux_score < 60)",
+          "refId": "B",
+          "legendFormat": "count(intune_ux_score >= 40 and intune_ux_score < 60)"
+        },
+        {
+          "expr": "count(intune_ux_score >= 60 and intune_ux_score < 80)",
+          "refId": "C",
+          "legendFormat": "count(intune_ux_score >= 60 and intune_ux_score < 80)"
+        },
+        {
+          "expr": "count(intune_ux_score >= 80)",
+          "refId": "D",
+          "legendFormat": "count(intune_ux_score >= 80)"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Devices requiring attention",
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "topk(50, intune_ux_score < 70)",
+          "refId": "A",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "device"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Device detail",
+                    "url": "/d/endpoint-ux-device-detail/endpoint-ux-device-detail?var-device=${__data.fields.device}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "CPU / RAM spike trends",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line"
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "quantile(0.5, intune_ux_cpu_spike_ratio)",
+          "refId": "A",
+          "legendFormat": "quantile(0.5, intune_ux_cpu_spike_ratio)"
+        },
+        {
+          "expr": "quantile(0.5, intune_ux_ram_spike_ratio)",
+          "refId": "B",
+          "legendFormat": "quantile(0.5, intune_ux_ram_spike_ratio)"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "High RAM pressure (>0.5)",
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 6,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "count(intune_ux_ram_spike_ratio > 0.5)",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Battery capacity <60%",
+      "gridPos": {
+        "x": 18,
+        "y": 20,
+        "w": 6,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "count(intune_ux_battery_capacity_ratio < 0.6)",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    }
+  ]
+}

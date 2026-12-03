@@ -1,0 +1,365 @@
+{
+  "uid": "endpoint-ux-device-detail",
+  "title": "Endpoint UX Device Detail",
+  "tags": [
+    "intune",
+    "helpdesk"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {
+          "text": "Prometheus",
+          "value": "intune-prometheus"
+        },
+        "hide": 0
+      },
+      {
+        "name": "device",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": "label_values(intune_device_info, device)",
+        "includeAll": false
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "UX score",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_score{device=\"$device\"}",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Startup",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_startup_score{device=\"$device\"}",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "App reliability",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_app_reliability_score{device=\"$device\"}",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Resource",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_resource_score{device=\"$device\"}",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Battery",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_battery_health_score{device=\"$device\"}",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Health status",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_health_status{device=\"$device\"}",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "UX history",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line"
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_score{device=\"$device\"}",
+          "refId": "A",
+          "legendFormat": "intune_ux_score{device=\"$device\"}"
+        },
+        {
+          "expr": "intune_ux_startup_score{device=\"$device\"}",
+          "refId": "B",
+          "legendFormat": "intune_ux_startup_score{device=\"$device\"}"
+        },
+        {
+          "expr": "intune_ux_app_reliability_score{device=\"$device\"}",
+          "refId": "C",
+          "legendFormat": "intune_ux_app_reliability_score{device=\"$device\"}"
+        },
+        {
+          "expr": "intune_ux_resource_score{device=\"$device\"}",
+          "refId": "D",
+          "legendFormat": "intune_ux_resource_score{device=\"$device\"}"
+        },
+        {
+          "expr": "intune_ux_battery_health_score{device=\"$device\"}",
+          "refId": "E",
+          "legendFormat": "intune_ux_battery_health_score{device=\"$device\"}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Resource history",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line"
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_cpu_spike_ratio{device=\"$device\"}",
+          "refId": "A",
+          "legendFormat": "intune_ux_cpu_spike_ratio{device=\"$device\"}"
+        },
+        {
+          "expr": "intune_ux_ram_spike_ratio{device=\"$device\"}",
+          "refId": "B",
+          "legendFormat": "intune_ux_ram_spike_ratio{device=\"$device\"}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Battery history",
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line"
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_battery_capacity_ratio{device=\"$device\"}",
+          "refId": "A",
+          "legendFormat": "intune_ux_battery_capacity_ratio{device=\"$device\"}"
+        },
+        {
+          "expr": "intune_ux_battery_estimated_runtime_seconds{device=\"$device\"}",
+          "refId": "B",
+          "legendFormat": "intune_ux_battery_estimated_runtime_seconds{device=\"$device\"}"
+        },
+        {
+          "expr": "intune_ux_battery_cycle_count{device=\"$device\"}",
+          "refId": "C",
+          "legendFormat": "intune_ux_battery_cycle_count{device=\"$device\"}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Peer comparison vs model median (PromQL delta)",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "expr": "intune_ux_ram_spike_ratio{device=\"$device\"} - quantile(0.5, intune_ux_ram_spike_ratio{model=~\".*\"})",
+          "refId": "A",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        }
+      }
+    }
+  ]
+}
